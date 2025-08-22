@@ -1,0 +1,55 @@
+# Additional Notes
+
+## Project Structure
+
+### Backend (`wl-backend/`)
+- `src/index.ts`: Sets up Express server, routes, connects to Prisma.
+- `src/auth.ts`: Handles JWT authentication, signup/login logic.
+- `prisma/schema.prisma`: Defines tables (`User`, `Survey`, `Question`, `Response`, `Answer`).
+- `package.json`, `tsconfig.json`: Config for TypeScript + dependencies.
+- `.env.example`: Example environment vars for DB + JWT secret.
+
+**Trade-offs**: 
+- Chose JWT auth instead of session-based auth for simplicity and statelessness, but this skips refresh tokens and advanced session handling.  
+- SQLite selected for development speed (no external setup needed). Trade-off: not as scalable as Postgres/MySQL.  
+- Clear separation of concerns between routes and auth logic, but adds more boilerplate code.  
+
+### Frontend (`wl-frontend/`)
+- `app/(auth)/login/page.tsx`: Login form with API call to backend.
+- `app/(auth)/signup/page.tsx`: Signup form with API call to backend.
+- `app/page.tsx`: Displays available surveys for logged-in users.
+- `app/survey/[id]/page.tsx`: Renders survey questions, supports navigation (Next/Previous), basic validation, and progress indicator.
+- `app/review/[surveyId]/page.tsx`: Displays user’s submitted responses after survey completion.
+- `lib/api.ts`: Utility helper to call backend APIs with error handling.
+- `globals.css`, `tailwind.config.js`: Styling setup using Tailwind CSS.
+- `.env.local.example`: Example frontend environment variables.
+
+**Trade-offs**: 
+- Used Next.js 14 App Router for simplicity and future scalability.  
+- Tailwind chosen for rapid styling, but limited custom design polish due to time.  
+- Survey UX is basic but functional (progress + navigation implemented). With more time, UX would be more polished.  
+
+---
+
+## Design Choices & Trade-offs (General)
+- **Separate frontend + backend**: Easier to manage auth, DB, and APIs independently. Trade-off: adds overhead vs a single full-stack app.  
+- **JWT-based authentication**: Lightweight and simple for demo purposes. Trade-off: lacks refresh tokens and robust session management.  
+- **Prisma + SQLite**: Prisma makes DB schema definition and migration fast. SQLite chosen for simplicity. Trade-off: limited concurrency and scalability.  
+- **Survey schema**:
+  - `User`: stores credentials (hashed).
+  - `Survey`: survey definitions.
+  - `Question`: linked to survey, typed (text, number, multiple choice).
+  - `Response` + `Answer`: connect users to answers.  
+  → This allows reusable surveys and multiple submissions.  
+
+---
+
+## Future Improvements
+- **Form validation**: Add stricter client + server-side validation.  
+- **Improved UX**: Single-question per page, smoother navigation, better mobile UI.  
+- **Admin tools**: Support survey creation & editing through a UI instead of seeding.  
+- **Database upgrade**: Switch to PostgreSQL/MySQL for production scalability.  
+- **Authentication**: Add refresh tokens, password reset, OAuth login (Google, Apple).  
+- **Security**: HTTPS-only cookies, rate-limiting, CSRF protection, better password policy.  
+
+---
